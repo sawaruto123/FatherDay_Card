@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Father's Day</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #F4EFE6;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* gentle floating warm dots, like dust in light */
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    background: #D8916A;
+    opacity: 0;
+    filter: blur(0.5px);
+    animation: drift 9s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0% { transform: translateY(20px); opacity: 0; }
+    20% { opacity: 0.35; }
+    80% { opacity: 0.2; }
+    100% { transform: translateY(-140px); opacity: 0; }
+  }
+
+  .frame {
+    position: relative;
+    width: min(86vw, 480px);
+    text-align: center;
+    padding: 0 1rem;
+  }
+
+  .scene {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scene.show {
+    animation: sceneIn 1.4s ease forwards;
+  }
+  .scene.hide {
+    animation: sceneOut 1s ease forwards;
+  }
+
+  @keyframes sceneIn {
+    0%   { opacity: 0; transform: translate(-50%, -42%); }
+    100% { opacity: 1; transform: translate(-50%, -50%); }
+  }
+  @keyframes sceneOut {
+    0%   { opacity: 1; transform: translate(-50%, -50%); }
+    100% { opacity: 0; transform: translate(-50%, -58%); }
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: #A9744F;
+    margin-bottom: 14px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 6.5vw, 38px);
+    line-height: 1.45;
+    color: #3C2E22;
+    font-weight: 500;
+  }
+
+  .line em {
+    font-style: italic;
+    color: #B05E33;
+  }
+
+  .signoff {
+    margin-top: 28px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: #8C6A4F;
+  }
+
+  .heart {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 22px;
+    opacity: 0.9;
+  }
+
+  .final-hearts {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .final-hearts span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #C97A4E;
+    opacity: 0.6;
+  }
+
+  .progress {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+  }
+  .progress span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #C9B79E;
+    transition: background 0.4s, transform 0.4s;
+  }
+  .progress span.active {
+    background: #B05E33;
+    transform: scale(1.4);
+  }
+
+  .replay {
+    position: absolute;
+    bottom: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #A9744F;
+    opacity: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 14px;
+    transition: opacity 0.6s;
+  }
+  .replay.visible {
+    opacity: 0.75;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="frame" id="frame"></div>
+  <div class="progress" id="progress"></div>
+  <button class="replay" id="replayBtn">play again</button>
+</div>
+
+<script>
+const scenes = [
+  {
+    eyebrow: "a small letter for",
+    html: '<div class="line">Dad</div>'
+  },
+  {
+    eyebrow: "",
+    html: '<div class="line">There are people who <em>show up</em><br>once in a while.</div>'
+  },
+  {
+    eyebrow: "",
+    html: '<div class="line">And then there is you —<br>who showed up <em>every single time</em>.</div>'
+  },
+  {
+    eyebrow: "",
+    html: '<div class="line">Every lesson, every late night,<br>every quiet sacrifice<br>I probably never noticed.</div>'
+  },
+  {
+    eyebrow: "",
+    html: '<div class="line">Whatever I have become,<br>I built it standing on<br><em>your shoulders</em>.</div>'
+  },
+  {
+    eyebrow: "today and always",
+    html: '<div class="line">Happy Father\'s Day, Dad.</div><div class="signoff">— with all my love</div><div class="final-hearts"><span></span><span></span><span></span></div>'
+  }
+];
+
+const frame = document.getElementById('frame');
+const stage = document.getElementById('stage');
+const progress = document.getElementById('progress');
+const replayBtn = document.getElementById('replayBtn');
+
+scenes.forEach((_, i) => {
+  const dot = document.createElement('span');
+  dot.dataset.index = i;
+  progress.appendChild(dot);
+});
+
+let dots = [...progress.children];
+let glowInterval = null;
+
+function spawnGlow() {
+  const g = document.createElement('div');
+  const size = 3 + Math.random() * 4;
+  g.className = 'glow';
+  g.style.width = size + 'px';
+  g.style.height = size + 'px';
+  g.style.left = (10 + Math.random() * 80) + 'vw';
+  g.style.bottom = (Math.random() * 20) + 'vh';
+  g.style.animationDuration = (7 + Math.random() * 5) + 's';
+  stage.appendChild(g);
+  setTimeout(() => g.remove(), 12000);
+}
+
+function startGlow() {
+  if (glowInterval) return;
+  spawnGlow();
+  glowInterval = setInterval(spawnGlow, 1400);
+}
+
+let timer = null;
+
+function playScene(i) {
+  frame.innerHTML = '';
+  dots.forEach(d => d.classList.toggle('active', +d.dataset.index === i));
+
+  const el = document.createElement('div');
+  el.className = 'scene show';
+  let inner = '';
+  if (scenes[i].eyebrow) {
+    inner += `<div class="eyebrow">${scenes[i].eyebrow}</div>`;
+  }
+  inner += scenes[i].html;
+  el.innerHTML = inner;
+  frame.appendChild(el);
+
+  const duration = i === 0 ? 2600 : (i === scenes.length - 1 ? 5200 : 3400);
+
+  if (i < scenes.length - 1) {
+    timer = setTimeout(() => {
+      el.classList.remove('show');
+      el.classList.add('hide');
+      setTimeout(() => playScene(i + 1), 700);
+    }, duration);
+  } else {
+    timer = setTimeout(() => {
+      replayBtn.classList.add('visible');
+    }, duration);
+  }
+}
+
+function startSequence() {
+  replayBtn.classList.remove('visible');
+  clearTimeout(timer);
+  startGlow();
+  playScene(0);
+}
+
+replayBtn.addEventListener('click', startSequence);
+
+startSequence();
+</script>
+
+</body>
+</html>
