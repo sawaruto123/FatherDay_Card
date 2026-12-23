@@ -1,25 +1,18 @@
-# ✉️ Father's Day Animated Web Card
+# Father's Day Card
 
-A beautiful, minimalist, and animated web-based greeting card designed for Father's Day. It features gentle text transitions, a warm color palette, and floating dust-like particles to create a cinematic and heartfelt experience.
+A six-scene letter for Dad. Each line fades in over a warm paper background. The dots at the bottom show how far you are through the letter.
 
-## ✨ Features
+## Open the card
 
-* **Cinematic Text Sequence:** Heartfelt messages fade in and out smoothly using CSS animations.
-* **Floating Particles Effect:** Gentle, warm "dust" particles drift up the screen, created with lightweight vanilla JavaScript.
-* **Progress Indicator:** Small dots track the progress of the message sequence.
-* **Replay Functionality:** A subtle "play again" button appears at the end of the sequence.
-* **Fully Responsive:** Perfectly scales for both mobile and desktop screens.
-* **Zero Dependencies:** 100% Vanilla HTML, CSS, and JavaScript contained in a single, lightweight file.
+Download [index.html](index.html) and open it in a browser. Everything runs in one file without a build step. The card requests Cormorant Garamond and Inter from Google Fonts, with local serif and sans-serif fallbacks when offline.
 
-## 🚀 How to Use
+- By default, the letter plays automatically. Select **play again** after the last scene to restart.
+- With **Reduce Motion** enabled on your device, the card starts still. Choose **next** to read at your own pace. The last button changes to **play again**.
+- You can use Tab to focus the button, then Enter or Space to activate it.
 
-1. Download or clone this repository.
-2. Open the `index.html` file in any modern web browser (Chrome, Firefox, Safari, Edge).
-3. Watch the animation play automatically!
+## Write your own letter
 
-## 🛠 Customization (Personalize Your Message)
-
-You can easily personalize the card for your own dad by editing the `scenes` array located inside the `<script>` tags at the bottom of the `index.html` file.
+Edit the `scenes` array near the end of `index.html`. Each object is one scene. Keep at least one entry. Use `eyebrow` for the small heading or leave it empty. Use `<em>` for emphasis and `<br>` for a line break.
 
 ```javascript
 const scenes = [
@@ -31,5 +24,7 @@ const scenes = [
     eyebrow: "",
     html: '<div class="line">There are people who <em>show up</em><br>once in a while.</div>'
   },
-  // ... add or modify scenes here
 ];
+```
+
+Save the file and reload it. Check the longest line on a phone and in landscape orientation before sharing. Only paste HTML you trust, as the browser renders the markup directly.

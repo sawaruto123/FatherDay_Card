@@ -21,6 +21,7 @@
     position: relative;
     width: 100%;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -34,6 +35,7 @@
     background: #D8916A;
     opacity: 0;
     filter: blur(0.5px);
+    pointer-events: none;
     animation: drift 9s ease-in-out infinite;
   }
   @keyframes drift {
@@ -79,7 +81,7 @@
   .eyebrow {
     font-size: 13px;
     letter-spacing: 0.12em;
-    color: #A9744F;
+    color: #805234;
     margin-bottom: 14px;
     font-weight: 500;
     opacity: 0.85;
@@ -155,25 +157,37 @@
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     letter-spacing: 0.08em;
-    color: #A9744F;
-    opacity: 0;
+    color: #805234;
     background: none;
     border: none;
     cursor: pointer;
     padding: 8px 14px;
-    transition: opacity 0.6s;
+    min-height: 44px;
+    animation: reveal 0.6s ease;
   }
-  .replay.visible {
-    opacity: 0.75;
+  @keyframes reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (max-height: 440px) {
+    .frame { bottom: 28px; }
+    .line { font-size: 21px; line-height: 1.3; }
+    .progress { bottom: 12px; }
+    .replay { bottom: 22px; }
+    .signoff, .final-hearts { margin-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene.show, .scene.hide, .replay { animation: none; opacity: 1; }
+    .progress span { transition: none; }
   }
 </style>
 </head>
 <body>
 
 <div class="stage" id="stage">
-  <div class="frame" id="frame"></div>
-  <div class="progress" id="progress"></div>
-  <button class="replay" id="replayBtn">play again</button>
+  <div class="frame" id="frame" aria-live="polite" aria-atomic="true"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <button class="replay" id="replayBtn" hidden>play again</button>
 </div>
 
 <script>
@@ -208,6 +222,7 @@ const frame = document.getElementById('frame');
 const stage = document.getElementById('stage');
 const progress = document.getElementById('progress');
 const replayBtn = document.getElementById('replayBtn');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 scenes.forEach((_, i) => {
   const dot = document.createElement('span');
@@ -238,8 +253,14 @@ function startGlow() {
 }
 
 let timer = null;
+let current = 0;
 
 function playScene(i) {
+  clearTimeout(timer);
+  current = i;
+  const last = i === scenes.length - 1;
+  replayBtn.hidden = !reducedMotion.matches;
+  replayBtn.textContent = last ? 'play again' : 'next';
   frame.innerHTML = '';
   dots.forEach(d => d.classList.toggle('active', +d.dataset.index === i));
 
@@ -253,31 +274,36 @@ function playScene(i) {
   el.innerHTML = inner;
   frame.appendChild(el);
 
-  const duration = i === 0 ? 2600 : (i === scenes.length - 1 ? 5200 : 3400);
+  if (reducedMotion.matches) return;
+  const duration = last ? 5200 : (i === 0 ? 2600 : 3400);
 
-  if (i < scenes.length - 1) {
+  if (!last) {
     timer = setTimeout(() => {
       el.classList.remove('show');
       el.classList.add('hide');
-      setTimeout(() => playScene(i + 1), 700);
+      timer = setTimeout(() => playScene(i + 1), 700);
     }, duration);
   } else {
     timer = setTimeout(() => {
-      replayBtn.classList.add('visible');
+      replayBtn.hidden = false;
     }, duration);
   }
 }
 
-function startSequence() {
-  replayBtn.classList.remove('visible');
-  clearTimeout(timer);
-  startGlow();
-  playScene(0);
+function applyMotionPreference() {
+  if (reducedMotion.matches) {
+    clearInterval(glowInterval);
+    glowInterval = null;
+    stage.querySelectorAll('.glow').forEach(dot => dot.remove());
+  } else {
+    startGlow();
+  }
+  playScene(current);
 }
 
-replayBtn.addEventListener('click', startSequence);
-
-startSequence();
+replayBtn.addEventListener('click', () => playScene((current + 1) % scenes.length));
+reducedMotion.addEventListener('change', applyMotionPreference);
+applyMotionPreference();
 </script>
 
 </body>
